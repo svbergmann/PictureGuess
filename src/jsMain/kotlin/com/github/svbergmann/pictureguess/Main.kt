@@ -527,7 +527,7 @@ private fun searchCommonsImages(query: String): Promise<Array<SearchImage>> {
             "&gsrlimit=24" +
             "&prop=imageinfo" +
             "&iiprop=url" +
-            "&iiurlwidth=500" +
+            "&iiurlwidth=320" +
             "&format=json" +
             "&origin=*"
 
@@ -558,8 +558,9 @@ private fun parseCommonsResults(payload: dynamic): Array<SearchImage> {
                 null
             }
 
-        val fullUrl = info?.url as? String ?: return@mapNotNull null
-        val previewUrl = (info.thumburl as? String) ?: fullUrl
+        val sourceUrl = info?.url as? String ?: return@mapNotNull null
+        val previewUrl = (info.thumburl as? String) ?: sourceUrl
+        val fullUrl = previewUrl
         val title = ((page.title as? String) ?: "Image").removePrefix("File:")
         SearchImage(title = title, previewUrl = previewUrl, fullUrl = fullUrl)
     }.toTypedArray()

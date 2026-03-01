@@ -7,6 +7,7 @@ Picture guessing web app built with Kotlin/JS and published via GitHub Pages.
 - Two-route game flow: `#/setup` and `#/play`
 - Local image upload with a localized custom file picker
 - In-app free image search via Wikimedia Commons API
+- Wikimedia image loading uses compact thumbnails to reduce bandwidth
 - Search input tied to action button (`Enter` also triggers search)
 - Configurable tile grid (`2..20` per side)
 - Configurable tile opacity (`0..100%`)
@@ -56,4 +57,12 @@ Output directory:
 ```
 
 This task refreshes `docs/` from the production bundle and excludes source maps.
-Configure GitHub Pages to serve from `docs/` on the default branch.
+Configure GitHub Pages to serve from the default branch with **GitHub Actions**.
+
+## GitHub Actions deploy
+
+This repository includes:
+
+- `.github/workflows/deploy-pages.yml`
+
+It builds and deploys on every push to `main` (and supports manual `workflow_dispatch`).
