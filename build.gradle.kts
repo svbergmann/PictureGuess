@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.ktlint)
@@ -9,17 +12,29 @@ kotlin {
         browser {
             commonWebpackConfig {
                 outputFileName = "pictureguess.js"
-                cssSupport {
-                    enabled.set(true)
-                }
             }
         }
+    }
+    sourceSets {
+        jsMain.dependencies { implementation(libs.kotlinx.html) }
+        jsTest.dependencies { implementation(kotlin("test")) }
     }
     jvmToolchain(25)
 }
 
+extensions.configure<NodeJsEnvSpec> {
+    version.set(libs.versions.node)
+}
+
+extensions.configure<NodeJsRootExtension> {
+    versions.webpack.version = libs.versions.webpack.get()
+    versions.webpackCli.version = libs.versions.webpackCli.get()
+    versions.webpackDevServer.version = libs.versions.webpackDevServer.get()
+    versions.mocha.version = libs.versions.mocha.get()
+}
+
 ktlint {
-    android.set(true)
+    version.set(libs.versions.ktlint.get())
     outputToConsole.set(true)
     ignoreFailures.set(false)
     filter {
@@ -27,11 +42,14 @@ ktlint {
     }
 }
 
-tasks.register<Copy>("preparePages") {
+// Both Kotlin/JS variants stage their modules in the same npm package directory.
+// When requested together, bundle development before replacing it with production.
+tasks.named("jsProductionExecutableCompileSync") {
+    mustRunAfter("jsBrowserDevelopmentWebpack")
+}
+
+tasks.register<Sync>("preparePages") {
     dependsOn(tasks.named("jsBrowserDistribution"))
-    doFirst {
-        delete(layout.projectDirectory.dir("docs"))
-    }
     from(layout.buildDirectory.dir("dist/js/productionExecutable")) {
         exclude("**/*.map")
     }
