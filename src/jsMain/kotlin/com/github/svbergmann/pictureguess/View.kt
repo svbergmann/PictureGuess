@@ -194,6 +194,16 @@ private fun FlowContent.settings() {
         slider("tiles-per-side", "size", "grid-3x3", "Rastergröße", "Grid size", 2..20, 8)
         slider("tile-opacity", "opacity", "contrast", "Kacheldeckkraft", "Tile opacity", 0..100, 100)
         action("start-play", "play", "Spiel starten", "Start game", "primary")
+        action("start-tab", "external-link", "In separatem Tab spielen", "Play in a separate tab")
+        p("error") {
+            id = "tab-error"
+            role = "alert"
+            hidden = true
+            caption(
+                "Der Spieltab konnte nicht geöffnet werden. Erlaube Pop-ups oder starte das Spiel hier.",
+                "Could not open the play tab. Allow pop-ups or start the game here.",
+            )
+        }
     }
 }
 
@@ -241,6 +251,7 @@ private fun FlowContent.playControls() {
         id = "route-play"
         h1 { caption("Was ist das?", "What is it?") }
         p { caption("Tippe auf eine Kachel oder lass den Zufall entscheiden.", "Tap a tile or reveal one at random.") }
+        status("play-status")
         div {
             id = "tile-count"
             role = "status"
@@ -289,6 +300,12 @@ private fun FlowContent.dialogs() {
                 caption(
                     "Stelle Rastergröße und Deckkraft ein. Beim Start sind alle Kacheln geschlossen.",
                     "Set the grid size and opacity. All tiles are covered at the start.",
+                )
+            }
+            li {
+                caption(
+                    "Mit „In separatem Tab spielen“ bleibt die Auswahl hier. Starte die nächste Runde genauso im selben Spieltab.",
+                    "Choose “Play in a separate tab” to keep setup here. Use it again to start the next round in the same play tab.",
                 )
             }
             li {

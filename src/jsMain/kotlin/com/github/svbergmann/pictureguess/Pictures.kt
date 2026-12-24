@@ -8,6 +8,7 @@ import kotlinx.html.dom.append
 import kotlinx.html.img
 import kotlinx.html.js.onClickFunction
 import kotlinx.html.title
+import kotlinx.js.JsPlainObject
 import org.w3c.dom.HTMLAnchorElement
 import org.w3c.dom.HTMLButtonElement
 import org.w3c.dom.HTMLDialogElement
@@ -16,7 +17,16 @@ import org.w3c.dom.HTMLInputElement
 import org.w3c.dom.asList
 import org.w3c.dom.url.URL
 import org.w3c.fetch.Response
+import org.w3c.files.File
 import kotlin.js.Promise
+
+@JsPlainObject
+internal external interface Picture {
+    val url: String?
+    val title: String?
+    val source: String?
+    val file: File?
+}
 
 internal class Pictures {
     private val picture = element("picture") as HTMLImageElement
@@ -27,20 +37,23 @@ internal class Pictures {
     private val searchButton = element("search-images") as HTMLButtonElement
     private val results = element("search-results")
     private val status = element("image-status")
-    private val start = element("start-play") as HTMLButtonElement
+    private val playStatus = element("play-status")
+    private val starts = listOf("start-play", "start-tab").map { element(it) as HTMLButtonElement }
     private val tick = requireNotNull(document.getElementById("selected"))
     private var pending: HTMLImageElement? = null
+    var selected = Picture(picture.src)
+        private set
 
     init {
         samples.forEach { button ->
             val image = button.firstElementChild as HTMLImageElement
-            button.onclick = { select(image.src, sample = button) }
+            button.onclick = { select(Picture(image.src)) }
         }
         markSample(samples.first())
         element("file-choose").onclick = { upload.click() }
         upload.onchange = {
             upload.files?.item(0)?.let { file ->
-                select(URL.createObjectURL(file), file.name)
+                select(Picture(file = file))
                 upload.value = ""
             }
         }
@@ -57,44 +70,57 @@ internal class Pictures {
             image.alt = image.getAttribute(text("data-de", "data-en")).orEmpty()
         }
         query.placeholder = text("z. B. Pinguin", "e.g. penguin")
-        if (status.classList.contains("error")) status.textContent = loadError()
-        if (pending != null) status.textContent = loading()
+        updateStatus(status.classList.contains("error"))
         searchButton.describe(text("Suchen", "Search"))
     }
 
-    private fun loading() = text("Bild wird geladen …", "Loading picture…")
-
-    private fun loadError() = text("Bild konnte nicht geladen werden.", "Could not load picture.")
+    private fun updateStatus(error: Boolean = false) {
+        val message =
+            when {
+                pending != null -> text("Bild wird geladen …", "Loading picture…")
+                error -> text("Bild konnte nicht geladen werden.", "Could not load picture.")
+                else -> ""
+            }
+        starts.forEach { it.disabled = pending != null || picture.hidden }
+        status.classList.toggle("error", error)
+        status.textContent = message.ifEmpty { selected.file?.name ?: selected.title.orEmpty() }
+        playStatus.classList.toggle("error", error)
+        playStatus.textContent = if (picture.hidden) message else ""
+    }
 
     private fun markSample(selected: HTMLButtonElement?) {
         samples.forEach { it.setAttribute("aria-pressed", (it == selected).toString()) }
         if (selected == null) tick.remove() else selected.appendChild(tick)
     }
 
+    fun startRound(choice: Picture) {
+        // Never expose the previous answer through a new round's partially transparent tiles.
+        picture.hidden = true
+        select(choice)
+    }
+
     // Only switch after decoding succeeds. A slow previous request must not overwrite a newer choice.
-    private fun select(
-        url: String,
-        name: String = "",
-        sample: HTMLButtonElement? = null,
-        source: String? = null,
-    ) {
+    private fun select(choice: Picture) {
+        // Each tab owns its blob URL, so changing the preview cannot revoke the play image.
+        val url = choice.file?.let { URL.createObjectURL(it) } ?: requireNotNull(choice.url)
         val image = document.createElement("img") as HTMLImageElement
         pending = image
-        start.disabled = true
-        status.classList.remove("error")
-        status.textContent = loading()
+        updateStatus()
         image.onload = {
             if (pending == image) {
                 if (picture.src.startsWith("blob:")) URL.revokeObjectURL(picture.src)
+                selected = choice
+                val sample = samples.find { (it.firstElementChild as HTMLImageElement).src == url }
                 picture.src = url
+                picture.hidden = false
                 picture.classList.toggle("custom", sample == null)
                 markSample(sample)
                 val attribution = element("source") as HTMLAnchorElement
-                attribution.hidden = source == null
-                attribution.href = source.orEmpty()
-                status.textContent = name
-                start.disabled = false
+                attribution.hidden = choice.source == null
+                attribution.href = choice.source.orEmpty()
                 pending = null
+                updateStatus()
+                if (window.location.hash == "#/play") element("drop-random").focus()
             } else if (url.startsWith("blob:")) {
                 URL.revokeObjectURL(url)
             }
@@ -102,10 +128,8 @@ internal class Pictures {
         image.onerror = { _, _, _, _, _ ->
             if (url.startsWith("blob:")) URL.revokeObjectURL(url)
             if (pending == image) {
-                status.classList.add("error")
-                status.textContent = loadError()
-                start.disabled = false
                 pending = null
+                updateStatus(error = true)
             }
         }
         image.src = url
@@ -135,11 +159,11 @@ internal class Pictures {
                 }
                 data.images().forEach { image ->
                     results.append.button {
-                        title = image.title
-                        img(image.title, image.thumbnail, loading = ImgLoading.lazy) {}
+                        title = image.title.orEmpty()
+                        img(image.title, image.url, loading = ImgLoading.lazy) {}
                         onClickFunction = {
                             dialog.close()
-                            select(image.thumbnail, image.title, source = image.source)
+                            select(image)
                         }
                     }
                 }

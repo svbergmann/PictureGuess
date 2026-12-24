@@ -73,7 +73,23 @@ fun main() {
         window.scrollTo(0.0, 0.0)
     }
 
-    element("start-play").onclick = { window.location.hash = "/play" }
+    val playTab =
+        PlayTab { round ->
+            document.querySelectorAll("dialog[open]").asList().forEach { (it as HTMLDialogElement).close() }
+            window.history.replaceState(null, "", "#/play")
+            preferences(round.language, round.light)
+            board.configure(round)
+            images.startRound(round.picture)
+            renderRoute()
+        }
+    element("start-tab").onclick = {
+        val round = Round(images.selected, board.side, board.opacityPercent, text("de", "en"), root.classList.contains("light"))
+        element("tab-error").hidden = playTab.open(round)
+    }
+    element("start-play").onclick = {
+        element("tab-error").hidden = true
+        window.location.hash = "/play"
+    }
     window.onhashchange = { renderRoute() }
     renderRoute()
 }

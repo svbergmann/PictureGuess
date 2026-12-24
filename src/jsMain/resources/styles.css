@@ -329,11 +329,14 @@ input[type=range]::-moz-range-thumb {
 
 #start-play { margin-top: 26px; }
 #start-play svg { fill: currentColor; width: 19px; }
-#image-status:empty, #search-status:empty, #search-results:empty { display: none; }
-#image-status, #search-status { overflow-wrap: anywhere; font-size: .9rem; }
+#start-tab { width: 100%; margin-top: 10px; }
+#start-tab svg { width: 17px; }
+#image-status:empty, #play-status:empty, #search-status:empty, #search-results:empty { display: none; }
+#image-status, #play-status, #search-status, #tab-error { overflow-wrap: anywhere; font-size: .9rem; }
 .error { color: var(--error); }
 
 /* Playing */
+.playing #picture[hidden] ~ *, #play-status:not(:empty) ~ * { visibility: hidden; }
 #back-setup { width: fit-content; color: var(--muted); font-weight: 650; }
 #back-setup:hover { color: var(--ink); }
 .playing .stage { margin-top: 22px; }

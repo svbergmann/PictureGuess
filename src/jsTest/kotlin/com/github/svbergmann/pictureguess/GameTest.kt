@@ -76,6 +76,23 @@ class GameTest {
     }
 
     @Test
+    fun separateRoundStartsCoveredWithSubmittedSettingsNotLaterEdits() {
+        val board = Board()
+        setRange("tiles-per-side", "3")
+        setRange("tile-opacity", "60")
+        val round = Round(Picture("images/lake.webp"), board.side, board.opacityPercent, "de", false)
+        setRange("tiles-per-side", "5")
+        setRange("tile-opacity", "100")
+        board.reset(true)
+        element("reveal").click()
+        board.configure(round)
+        board.reset(true)
+        assertEquals(9, remaining)
+        assertEquals("0.6", element("tiles").style.getPropertyValue("--opacity"))
+        assertTrue(element("enlarge").hidden)
+    }
+
+    @Test
     fun largestBoardHasOneTabStopAndCanBeRevealedAtOnce() {
         val board = Board()
         setRange("tiles-per-side", "20")

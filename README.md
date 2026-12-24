@@ -2,6 +2,7 @@
 
 A picture guessing game for a shared screen. The host chooses a picture on `#/setup` and starts a round before showing the board to the players. On `#/play`, reveal tiles until someone guesses the picture.
 
+- **Start game** plays here. **Play in a separate tab** opens a board you can share while preparing the next picture privately. Use the same button again to start a fresh round in that tab. Reloading the play tab restarts the last round while setup stays open.
 - Use one of five built-in pictures, choose a local image, or search Wikimedia Commons. Local images stay in the browser. Search uses compact thumbnails and links to the original file page for credits and licensing.
 - Adjust the grid from 2 × 2 to 20 × 20 and the tile opacity from 0 to 100%. The preview shows a round in progress. Starting or restarting covers every tile.
 - Click or tap a tile, reveal one at random, or reveal the whole picture. With a keyboard, Tab to the board, move with the arrow keys and reveal with Enter or Space.
@@ -18,6 +19,8 @@ Use JDK 25 and the Gradle wrapper. Gradle installs Node.js and the JS tooling. N
 Open the URL printed by Gradle (usually `http://localhost:8080`).
 
 The UI, interactions and tests are written in Kotlin. [View.kt](src/jsMain/kotlin/com/github/svbergmann/pictureguess/View.kt) builds the DOM with `kotlinx.html`. [index.html](src/jsMain/resources/index.html) loads the compiled bundle, [styles.css](src/jsMain/resources/styles.css) handles layout and themes, and native range inputs and dialogs handle validation and keyboard interaction.
+
+[PlayTab.kt](src/jsMain/kotlin/com/github/svbergmann/pictureguess/PlayTab.kt) sends the submitted round with `postMessage`. Kotlin’s [JS plain objects plugin](https://kotlinlang.org/docs/js-plain-objects.html) lets the browser copy the picture and settings directly, including local files, without storing them in the URL or browser storage.
 
 The [version catalog](gradle/libs.versions.toml) pins Kotlin, ktlint, the HTML DSL, Node.js, Webpack tooling and Mocha. After changing JS tool versions, run `./gradlew kotlinUpgradeYarnLock` and include the updated [lockfile](kotlin-js-store/yarn.lock). The wrapper uses Gradle 9.9.4, newer than the [fully supported range for Kotlin 2.5.0](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin) (through 9.8.1).
 

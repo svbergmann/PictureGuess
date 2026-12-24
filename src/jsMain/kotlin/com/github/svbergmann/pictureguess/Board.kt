@@ -12,7 +12,8 @@ internal class Board {
     private val size = element("tiles-per-side") as HTMLInputElement
     private val opacity = element("tile-opacity") as HTMLInputElement
     private val preview = element("show-grid") as HTMLInputElement
-    private val side get() = size.value.toInt()
+    val side get() = size.value.toInt()
+    val opacityPercent get() = opacity.value.toInt()
     private val total get() = side * side
     private val tiles = mutableListOf<HTMLButtonElement>()
     private val covered get() = tiles.filterNot { it.disabled }
@@ -72,7 +73,12 @@ internal class Board {
     private fun updateOpacity() {
         element("opacity").textContent = "${opacity.value} %"
         opacity.style.setProperty("--value", "${opacity.value}%")
-        grid.style.setProperty("--opacity", (opacity.value.toInt() / 100.0).toString())
+        grid.style.setProperty("--opacity", (opacityPercent / 100.0).toString())
+    }
+
+    fun configure(round: Round) {
+        size.value = round.side.toString()
+        opacity.value = round.opacity.toString()
     }
 
     fun reset(play: Boolean) {

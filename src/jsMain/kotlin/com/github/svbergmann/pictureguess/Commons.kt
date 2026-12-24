@@ -28,20 +28,14 @@ internal external interface ImageInfo {
     val descriptionurl: String?
 }
 
-internal class SearchImage(
-    val title: String,
-    val thumbnail: String,
-    val source: String?,
-)
-
-internal fun CommonsResponse.images(): List<SearchImage> {
+internal fun CommonsResponse.images(): List<Picture> {
     check(error == null)
     val pages = query?.pages ?: return emptyList()
     return pages.sortedBy { it.index }.mapNotNull { page ->
         val info = page.imageinfo?.firstOrNull() ?: return@mapNotNull null
         val thumbnail = info.thumburl ?: return@mapNotNull null
         val source = info.descriptionurl?.takeIf { it.startsWith("https://commons.wikimedia.org/") }
-        SearchImage(page.title.removePrefix("File:"), thumbnail, source)
+        Picture(thumbnail, page.title.removePrefix("File:"), source)
     }
 }
 

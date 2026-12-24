@@ -38,7 +38,7 @@ class CommonsTest {
             )
         val images = response.images()
         assertEquals(listOf("Fox.jpg", "Lake.jpg"), images.map { it.title })
-        assertEquals("fox", images.first().thumbnail)
+        assertEquals("fox", images.first().url)
         assertEquals("https://commons.wikimedia.org/wiki/File:Fox.jpg", images.first().source)
     }
 }
